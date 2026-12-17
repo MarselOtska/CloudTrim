@@ -1,0 +1,49 @@
+# CloudTrim
+
+Find the disk behind an AWS storage estimate, check why it was counted and export the numbers after review.
+
+[Open the interactive demo](https://marselotska.github.io/CloudTrim/) · [Mobile screenshot](screenshots/390.png) · [Engineering notes](ENGINEERING.md)
+
+![Interactive Frankfurt storage receipt](screenshots/1440.png)
+
+## Try it in under a minute
+
+A build cache and a weekly backup are both unattached. Would you remove both?
+
+1. Open **Weekly backup** on the receipt. Check the observation and the fictional 14 June 2026 rate.
+2. Select **Exclude volume**. The monthly estimate drops from $12 to $8. The 100 GB cache remains at $0.08 per GB-month.
+3. Choose **Export CSV** in the workspace. Check the total and the absence of the backup.
+4. Choose **Missing price**. The legacy disk appears without changing the known subtotal. **Reset demo** restores the original review.
+
+Every resource is synthetic. Excluding a disk edits the estimate only. Real savings require a billing comparison after an authorized change.
+
+## Run locally
+
+Install Node 24, pnpm 12.9.1, Go 1.27.4 and Make. Chrome is needed for browser tests.
+
+```sh
+git clone https://github.com/MarselOtska/CloudTrim.git && cd CloudTrim
+make setup
+make dev
+```
+
+Open http://127.0.0.1:8417/ and use Ctrl+C to stop. Run `make verify` with that port free for Go race tests, vet, domain tests, formatting, build checks and desktop/phone Chrome flows. Browser tests regenerate screenshots. No AWS keys, database installation or external fonts are required.
+
+## How a review works
+
+```mermaid
+sequenceDiagram
+    Visitor->>Page: Exclude weekly backup
+    alt GitHub Pages
+        Page->>Browser storage: Save excluded IDs
+    else Local Go server
+        Page->>Go: PUT IDs and current revision
+        Go->>Disk: Replace review history atomically
+        Go-->>Page: Return next revision or conflict
+    end
+    Page->>Rules: Recalculate integer cents
+    Rules-->>Page: Rows, coverage and subtotal
+    Page->>Visitor: Receipt and matching CSV
+```
+
+The public demo stores decisions in this browser on this origin. The local service shares one review across tabs. Both use a fixed dataset. The failure scenarios illustrate missing coverage without contacting AWS.

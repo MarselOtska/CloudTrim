@@ -7,3 +7,4 @@ test-results/
 *.db
 .env*
 *.db.tmp
+/dist-server
