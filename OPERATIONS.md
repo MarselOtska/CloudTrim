@@ -1,0 +1,31 @@
+# Private EBS audit
+
+## Scope and evidence
+
+The worker verifies the expected AWS account with STS before reading a secret or listing volumes. Its only inventory operation is DescribeVolumes. AWS signs requests using the default SDK credential chain. No credentials enter the public site.
+
+Candidates are currently available, have no attachments and were **created** at least 30 days ago. Creation time cannot prove continuous detachment. A recently detached old disk can qualify. Presence of Protected, cloudtrim:protected or aws:backup:source-resource excludes a disk regardless of tag value. Validate backup policy and ownership independently. Nothing here authorizes deletion.
+
+One operator-supplied rate covers a region and storage class in whole US cents per GiB-month. No automatic pricing feed, IOPS, throughput, taxes or discounts. Missing, future or 31-day-old rates yield null amounts and a partial report. KnownUSDCents is a subtotal. Never interpret partial zero as proof of zero waste.
+
+## Test without AWS
+
+Use a disposable PostgreSQL 17 database. Set TEST_DATABASE_URL to its connection URI and run `go test -race -count=1 ./cmd/scanner`. The test applies the schema twice and writes a fixture. Without this variable the database test skips. Other tests use synthetic pages and an HTTP test server with fake credentials. CI supplies an isolated PostgreSQL service.
+
+## Provision a private deployment
+
+1. Use a dedicated account or isolated environment. Prepare private subnets, a Lambda security group with access to PostgreSQL and HTTPS to regional STS, Secrets Manager and EC2 through VPC endpoints or NAT. Permit database ingress only from the worker and authorized operators. Provide a subscribed regional SNS topic. Estimate endpoint, NAT, logging, alarm, secret and database charges first.
+2. On an existing encrypted, backed-up database run `psql -v ON_ERROR_STOP=1 -f cmd/scanner/schema.sql` as the migration owner. Give the worker schema USAGE, table INSERT and SELECT on the two conflict key columns. Give a separate reporting role SELECT. Use a separate database per trust boundary. The account filter alone does not isolate database users.
+3. Store the worker connection URI as the entire Secrets Manager SecretString under the default AWS managed key. Use `postgresql://USER:PASSWORD@HOST:5432/DB?sslmode=verify-full` with URL-encoded credentials and a trusted certificate. For a private CA, include the reviewed CA bundle in scanner.zip and set sslrootcert to its absolute /var/task path in the URI. Repackage after each build. Never place the URI in state or source.
+4. Install Go, zip and OpenTofu. Run `make validate-infra`. Configure encrypted remote state with locking before shared use. The supplied configuration otherwise uses local state. Run `tofu -chdir=infra init` with the chosen backend. The deploying principal needs IAM role creation and PassRole, Lambda, EventBridge, CloudWatch and logging permissions. The runtime role is separate.
+5. Supply an ignored infra/operator.tfvars file with account (12-digit string), region, subnets (list of private subnet IDs), security_group, database_secret_arn and alarm_topic_arn. Leave enabled false. Optional price_json is a JSON string with Region, Class, AsOf (UTC RFC3339) and CentsPerGiBMonth. Use a verified dated rate. The default omits all prices.
+6. Run `tofu -chdir=infra plan -var-file=operator.tfvars -out=release.tfplan`. Review the account, permissions, network, costs and resource changes before applying `tofu -chdir=infra apply release.tfplan`. The module creates a single-region Lambda, execution role, log group, alarms and disabled daily EventBridge rule. It assumes the standard AWS partition.
+7. Invoke with an authorized IAM operator using `aws lambda invoke --region eu-central-1 --function-name cloudtrim-scan --payload '{}' --cli-binary-format raw-in-base64-out /tmp/cloudtrim-result.json`. Adjust the region if necessary. Check FunctionError and the scan log. With reporting credentials run `psql -v account=YOUR_ACCOUNT -f cmd/scanner/latest.sql`. Verify coverage, price and volume IDs before enabling the daily schedule through another reviewed plan.
+
+## Incident response
+
+Filter /aws/lambda/cloudtrim-scan by scan_id. Logs retain 30 days. duration_ms measures elapsed worker time. Any missed region, unknown price, Lambda error or throttle in five minutes signals an incomplete or failed run. When scheduled, 26 hours without invocation signals a missed daily run with two hours of tolerance. Confirm SNS delivery during commissioning.
+
+Check STS account, endpoint routing, secret access, certificate chain and database grants. For partial results check region permissions and rate dates. SDK requests have at most three attempts and each region gets 25 seconds. A failed page discards that region. A failed write returns an invocation error. After remediation invoke a new event and compare IDs. Treat duplicate log records as delivery attempts. The stored document is authoritative.
+
+Disable scheduling before rollback. Rebuild the previous reviewed commit and inspect a new plan before applying. Restore backups into a separate database and compare latest account snapshots before switching the secret. Reports contain private volume IDs and persist until the database owner purges them. Set an organizational retention policy. To retire the stack review a destroy plan with the same variables. Database, secret, topic, networking and backups remain externally managed.

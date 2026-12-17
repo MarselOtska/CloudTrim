@@ -47,3 +47,9 @@ sequenceDiagram
 ```
 
 The public demo stores decisions in this browser on this origin. The local service shares one review across tabs. Both use a fixed dataset. The failure scenarios illustrate missing coverage without contacting AWS.
+
+## Private AWS scanner
+
+[Operator guide](OPERATIONS.md) · [Go worker](cmd/scanner) · [OpenTofu configuration](infra)
+
+A separate IAM-authenticated worker reads EBS inventory and saves account-scoped reports in PostgreSQL. CloudWatch tracks failures and incomplete coverage. GitHub Pages has no connection to those reports. The infrastructure requires an existing private database and network. No production deployment is implied.

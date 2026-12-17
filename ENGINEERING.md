@@ -26,6 +26,19 @@ Select **Region denied**. Confirm that Dublin is absent and the CSV says partial
 
 Edit web sources, run `pnpm format`, rebuild with `pnpm build` and stage the generated docs directory. Run `make verify` before submitting a pull request. Review changes to lockfiles and font licenses. GitHub Pages publishes main /docs. Revert a faulty release with a reviewed revert commit. Disable Pages in repository settings for teardown. Report security issues privately to the maintainer and keep credentials out of issues and fixtures.
 
-## Next production milestone
+## Private inventory worker
 
-Require authenticated account scoping before adding a read-only AWS adapter. Test pagination, throttling, duplicate observations and region failures against a fake first. Move eligibility and rate matching to the server, persist dated snapshots in PostgreSQL and reconcile by scan and resource ID. Instrument duration, missed regions and unpriced counts. Gate infrastructure rollout on restore drills, least-privilege review and a cost plan.
+The [scanner](cmd/scanner) has a separate trust boundary. AWS IAM controls invocation and PostgreSQL grants control reporting. The [operator guide](OPERATIONS.md) covers deployment and recovery. Public and local demo reviews never modify the private inventory.
+
+```mermaid
+flowchart LR
+  EventBridge --> Lambda
+  Lambda --> STS
+  Lambda --> SecretsManager
+  Lambda --> DescribeVolumes
+  Lambda --> PostgreSQL
+  Lambda --> CloudWatch
+  CloudWatch --> SNS
+```
+
+A scheduled event ID identifies a snapshot within an account. A retry can repeat read calls. PostgreSQL keeps the first committed snapshot for that ID, including partial results. A fresh event is required for a corrected snapshot. One statement writes the complete JSON document. The account and time index supports latest-report retrieval. Use a normalized findings table if cross-scan analysis becomes frequent.

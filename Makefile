@@ -21,3 +21,12 @@ verify: check
 	@set -e; tmp=$$(mktemp -d); ln -s "$$PWD/dist" "$$tmp/dist"; binary="$$PWD/dist-server"; cd "$$tmp"; "$$binary" & pid=$$!; trap 'kill $$pid 2>/dev/null || true' EXIT; cd - >/dev/null; sleep 1; kill -0 $$pid; pnpm e2e
 down:
 	@echo "Stop the foreground server with Ctrl+C."
+
+.PHONY: package-scanner validate-infra
+package-scanner:
+	CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -ldflags="-s -w" -o infra/bootstrap ./cmd/scanner
+	cd infra && zip -q -X scanner.zip bootstrap
+validate-infra: package-scanner
+	tofu -chdir=infra fmt -check
+	tofu -chdir=infra init -backend=false
+	tofu -chdir=infra validate

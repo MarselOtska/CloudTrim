@@ -8,3 +8,9 @@ test-results/
 .env*
 *.db.tmp
 /dist-server
+.terraform/
+*.tfstate*
+*.tfvars
+*.tfplan
+infra/bootstrap
+infra/scanner.zip
