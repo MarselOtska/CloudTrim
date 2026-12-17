@@ -1,0 +1,1 @@
+{"name":"cloudtrim","private":true,"type":"module","packageManager":"pnpm@12.9.1","scripts":{"build":"node build.js","test":"node --test tests/*.test.js","e2e":"node tests/browser.js","format":"prettier --write web tests build.js"},"devDependencies":{"@fontsource-variable/dm-sans":"5.3.1","playwright":"1.66.0","prettier":"^3.10.3"}}

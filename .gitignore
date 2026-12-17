@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.DS_Store
+BUILD.md
+REVIEW.md
+test-results/
+*.db
+.env*
+*.db.tmp

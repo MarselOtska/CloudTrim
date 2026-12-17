@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CloudTrim — Audit your AWS storage estimate</title>
+    <link rel="icon" href="logo.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <header>
+      <nav>
+        <a class="brand" href="./"
+          ><img src="logo.svg" alt="" width="39" />CloudTrim</a
+        ><a href="#method">How it works</a
+        ><a href="https://github.com/MarselOtska/CloudTrim#readme">Docs ↗</a
+        ><a class="cta" href="#demo">Live demo <span>↗</span></a>
+      </nav>
+    </header>
+    <main>
+      <section class="hero">
+        <canvas id="wash" width="640" height="360" aria-hidden="true"></canvas
+        ><canvas id="terrain" aria-hidden="true"></canvas>
+        <div class="grid">
+          <div class="intro">
+            <small><i></i> AWS STORAGE AUDIT</small>
+            <h1>Cloud waste,<br /><em>itemized.</em></h1>
+            <p>
+              Trace every dollar of idle AWS storage back to a volume. Keep the
+              backups you need and export an estimate you can defend.
+            </p>
+            <a class="cta" href="#demo">Run a sample scan <span>→</span></a
+            ><a class="link" href="#method">How it works ↓</a>
+          </div>
+          <div class="paper">
+            <article>
+              <div class="line">
+                <strong
+                  ><img width="28" src="logo.svg" alt="" /> CloudTrim</strong
+                ><small>ESTIMATE / 001</small>
+              </div>
+              <div class="line meta">
+                Frankfurt · eu-central-1 <time>14 JUN 2026</time>
+              </div>
+              <div id="items"></div>
+              <div class="line total">
+                <div>Monthly potential<small id="count"></small></div>
+                <b aria-live="polite" id="amount"></b>
+              </div>
+              <div class="line stamp">
+                <small>SYNTHETIC INVENTORY</small>
+                <div class="barcode"></div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+      <section id="demo">
+        <div class="wrap">
+          <small>01 / WORKSPACE &nbsp; · &nbsp; SYNTHETIC DATA</small>
+          <h2>Check the evidence.</h2>
+          <p>One volume is a backup. Exclude it to see what’s left.</p>
+          <div class="tools">
+            <label
+              >Scenario
+              <select id="scenario">
+                <option value="full">Frankfurt</option>
+                <option value="partial">Region denied</option>
+                <option value="unknown">Missing price</option>
+              </select></label
+            ><button id="scan" class="cta">Scan again ↻</button
+            ><button id="reset">Reset demo</button>
+          </div>
+          <p role="status" id="status"></p>
+          <div id="rows"></div>
+          <div class="line report">
+            <strong id="subtotal"></strong
+            ><button class="cta" id="export">Export CSV ↓</button>
+          </div>
+        </div>
+      </section>
+      <section id="method">
+        <div class="wrap">
+          <small>02 / HOW IT WORKS</small>
+          <h2>From disk to decision.</h2>
+          <div class="step">
+            <b>01</b>
+            <div>
+              <h3>Find the loose ends.</h3>
+              <p>
+                Two unattached disks have sat idle for over 30 days. A protected
+                disk stays out of the estimate.
+              </p>
+            </div>
+            <em>150 GB</em>
+          </div>
+          <div class="step">
+            <b>02</b>
+            <div>
+              <h3>Check the price.</h3>
+              <p>
+                Multiply 150 GB by a fictional monthly rate of $0.08 per GB.
+                Missing prices stay separate.
+              </p>
+            </div>
+            <em>$12.00</em>
+          </div>
+          <div class="step">
+            <b>03</b>
+            <div>
+              <h3>Keep the backup.</h3>
+              <p>
+                Set aside 50 GB for recovery. The remaining estimate is a
+                starting point for review. No disk is deleted.
+              </p>
+            </div>
+            <em>$8.00</em>
+          </div>
+        </div>
+      </section>
+      <footer>
+        <div class="wrap">
+          <small>03 / UNDER THE HOOD</small>
+          <h2>Follow the calculation.</h2>
+          <p>Fixture inventory → eligibility rules → receipt → CSV</p>
+          <p>
+            The public demo runs in your browser. The local Go service adds a
+            persistent review history.
+          </p>
+          <a class="cta" href="#demo">Try the audit ↑</a>
+        </div>
+      </footer>
+    </main>
+    <dialog aria-labelledby="title">
+      <button id="close" aria-label="Close">×</button
+      ><small>VOLUME EVIDENCE</small>
+      <h3 id="title"></h3>
+      <p id="proof"></p>
+      <button id="toggle" class="cta"></button>
+    </dialog>
+  </body>
+</html>
