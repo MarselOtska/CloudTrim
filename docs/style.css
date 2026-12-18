@@ -2,7 +2,7 @@
   font-family: DM;
   src: url(dm.woff2);
   font-weight: 100 1000;
-  font-display: swap;
+  font-display: optional;
 }
 :root {
   --ink: #162922;
@@ -482,12 +482,12 @@ dialog h3 {
   font-family: Display;
   src: url(display.woff2);
   font-weight: 400 700;
-  font-display: swap;
+  font-display: optional;
 }
 @font-face {
   font-family: Ledger;
   src: url(mono.woff2);
-  font-display: swap;
+  font-display: optional;
 }
 h1,
 h2,
@@ -608,5 +608,26 @@ body:has(dialog[open]) {
   }
   .machine {
     position: static;
+  }
+}
+/* Reserve both receipt lines before the review state loads. */
+#items {
+  min-height: 200px;
+}
+.item {
+  min-height: 100px;
+}
+.total {
+  min-height: 106px;
+}
+@media (max-width: 560px) {
+  #items {
+    min-height: 188px;
+  }
+  .item {
+    min-height: 94px;
+  }
+  .total {
+    min-height: 94px;
   }
 }
