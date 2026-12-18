@@ -61,3 +61,9 @@ A separate IAM-authenticated worker reads EBS inventory and saves account-scoped
 The [private viewer](cmd/reports) uses a separate loopback process with an account allowlist and a read-only PostgreSQL login. See [setup and access limits](OPERATIONS.md#private-report-viewer). Public examples never query that process.
 
 The landing page uses self-hosted Instrument Sans, DM Sans and IBM Plex Mono, an original WebGL wash and a procedural contour field. GSAP ScrollTrigger animates the storage stack. Lenis runs only for fine pointers on wide screens with motion enabled. Native anchors and the review controls work without those animations. See the [GSAP license](https://gsap.com/standard-license/) before redistribution.
+
+## Access and billing
+
+The private viewer also supports [HTTPS and OpenID Connect](OPERATIONS.md#hosted-report-service-with-openid-connect) with subject-specific account grants. The [billing comparison](OPERATIONS.md#billing-comparison) reads two months of normalized storage charges in the browser. Try **Compare sample charges** on the public report. A decline in charges is evidence to investigate, not proof of realized savings.
+
+Run a mobile lab audit with `pnpm exec lighthouse https://marselotska.github.io/CloudTrim/ --chrome-flags="--headless" --output=html --output-path=/tmp/cloudtrim-audit.html`. Use multiple runs under comparable network and machine conditions. Lab scores do not establish field Core Web Vitals.

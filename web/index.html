@@ -9,18 +9,21 @@
     />
     <title>CloudTrim — Audit your AWS storage estimate</title>
     <link rel="icon" href="logo.svg" />
+    <link
+      rel="preload"
+      href="display.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
     <link rel="stylesheet" href="style.css" />
     <script type="module" src="app.js"></script>
-    <script defer src="gsap.js"></script>
-    <script defer src="trigger.js"></script>
-    <script defer src="lenis.js"></script>
-    <script defer src="story.js"></script>
   </head>
   <body>
     <header>
       <nav>
         <a class="brand" href="./"
-          ><img src="logo.svg" alt="" width="39" />CloudTrim</a
+          ><img src="logo.svg" alt="" width="39" height="33" />CloudTrim</a
         ><a href="reports.html">Reports</a
         ><a href="https://github.com/MarselOtska/CloudTrim#readme">Docs ↗</a
         ><a class="cta" href="#demo">Live demo <span>↗</span></a>
@@ -45,7 +48,8 @@
             <article>
               <div class="line">
                 <strong
-                  ><img width="28" src="logo.svg" alt="" /> CloudTrim</strong
+                  ><img width="28" height="24" src="logo.svg" alt="" />
+                  CloudTrim</strong
                 ><small>ESTIMATE / 001</small>
               </div>
               <div class="line meta">

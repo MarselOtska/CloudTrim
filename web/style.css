@@ -467,7 +467,7 @@ dialog h3 {
     @keyframes unfold {
       from {
         transform: translateY(40px);
-        opacity: 0.45;
+        opacity: 1;
         clip-path: inset(0 0 20%);
       }
       to {

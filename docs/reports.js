@@ -1,7 +1,6 @@
+import { reconcile } from "./billing.js";
 const $ = (id) => document.getElementById(id);
-const sample =
-  !location.pathname.endsWith("/private.html") ||
-  !!document.querySelector("meta[name=fixture]");
+const sample = !location.pathname.endsWith("/private.html");
 const usd = (c) =>
   new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(
     c / 100,
@@ -67,6 +66,8 @@ const visible = (r) =>
 const sum = (rows) => rows.reduce((s, f) => s + (f.MonthlyUSDCents ?? 0), 0);
 const name = (f, i) => (masked ? "Volume " + (i + 1) : f.Volume);
 function totals() {
+  $("comparison").textContent = "";
+  $("charges").value = "";
   const r = current(),
     history = historyForAccount(),
     prior = history[history.indexOf(r) + 1];
@@ -229,5 +230,68 @@ async function load() {
     $("retry").hidden = false;
   }
 }
+$("logout").hidden = sample || location.protocol !== "https:";
+$("upload").hidden = sample;
+$("example").hidden = !sample;
+if (sample)
+  $("billingHelp").textContent =
+    "Compare fictional June and July charges for the selected volumes. The backup charge stayed constant.";
+function compare(text) {
+  try {
+    const selected = visible(current()).filter((f) => !excluded.has(key(f)));
+    const result = reconcile(text, $("account").value, selected);
+    $("comparison").textContent =
+      result.before +
+      " · " +
+      usd(result.first) +
+      " → " +
+      result.after +
+      " · " +
+      usd(result.last) +
+      " | Billed change " +
+      usd(result.change) +
+      ".";
+  } catch (e) {
+    $("comparison").textContent = e.message;
+  }
+}
+$("example").onclick = () => {
+  const id = $("account").value;
+  const charges =
+    id === "Studio"
+      ? [
+          ["vol-0f218", 8, 0],
+          ["vol-7b450", 4, 4],
+          ["vol-921fa", 6, 0],
+        ]
+      : [
+          ["vol-2a108", 19.2, 15],
+          ["vol-0cf52", 6.4, 6.4],
+          ["vol-921fa", 6, 0],
+        ];
+  compare(
+    "account,region,volume,month,usd\n" +
+      charges
+        .flatMap(([v, a, b]) => [
+          id + ",eu-central-1," + v + ",2026-06," + a,
+          id + ",eu-central-1," + v + ",2026-07," + b,
+        ])
+        .join("\n"),
+  );
+};
+$("charges").onchange = async () => {
+  const file = $("charges").files[0];
+  if (!file) return;
+  if (file.size > 2000000) {
+    $("comparison").textContent = "Choose a CSV smaller than 2 MB.";
+    return;
+  }
+  try {
+    const text = await file.text();
+    if ($("charges").files[0] === file) compare(text);
+  } catch {
+    $("comparison").textContent = "Could not read the file.";
+  }
+};
 $("retry").onclick = load;
 load();

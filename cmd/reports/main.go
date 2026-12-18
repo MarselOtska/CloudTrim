@@ -4,6 +4,7 @@ package main
 import (
 	"context"
 	"crypto/subtle"
+	"crypto/tls"
 	"encoding/json"
 	"errors"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -40,7 +41,7 @@ func postgres(pool *pgxpool.Pool, accounts []string) reader {
 		return out, rows.Err()
 	}
 }
-func handler(password string, read reader) http.Handler {
+func routes(read reader) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /api/v1/snapshots", func(w http.ResponseWriter, r *http.Request) {
 		ctx, cancel := context.WithTimeout(r.Context(), 8*time.Second)
@@ -55,13 +56,19 @@ func handler(password string, read reader) http.Handler {
 	})
 	mux.HandleFunc("GET /{$}", func(w http.ResponseWriter, r *http.Request) { http.Redirect(w, r, "/private.html", http.StatusFound) })
 	mux.HandleFunc("GET /private.html", func(w http.ResponseWriter, r *http.Request) { http.ServeFile(w, r, "dist/reports.html") })
-	for _, file := range []string{"reports.js", "style.css", "reports.css", "logo.svg", "dm.woff2", "mono.woff2", "display.woff2"} {
+	for _, file := range []string{"billing.js", "reports.js", "style.css", "reports.css", "logo.svg", "dm.woff2", "mono.woff2", "display.woff2"} {
 		mux.HandleFunc("GET /"+file, func(w http.ResponseWriter, r *http.Request) { http.ServeFile(w, r, "dist/"+file) })
 	}
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "private, no-store")
 		w.Header().Set("Content-Security-Policy", "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
 		w.Header().Set("X-Content-Type-Options", "nosniff")
+		mux.ServeHTTP(w, r)
+	})
+}
+func handler(password string, read reader) http.Handler {
+	mux := routes(read)
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Host != "127.0.0.1:8418" && r.Host != "localhost:8418" {
 			http.Error(w, "Invalid host", 403)
 			return
@@ -77,9 +84,13 @@ func handler(password string, read reader) http.Handler {
 }
 func serve() error {
 	password := os.Getenv("REPORT_PASSWORD")
+	remote := os.Getenv("OIDC_ISSUER") != ""
 	accounts := strings.Split(os.Getenv("REPORT_ACCOUNTS"), ",")
-	if len(password) < 24 || len(accounts) > 10 || os.Getenv("REPORT_DATABASE_URL") == "" {
+	if (!remote && (len(password) < 24 || len(accounts) > 10)) || os.Getenv("REPORT_DATABASE_URL") == "" {
 		return errors.New("set REPORT_PASSWORD (24+ characters), REPORT_DATABASE_URL and REPORT_ACCOUNTS")
+	}
+	if remote {
+		accounts = nil
 	}
 	for _, id := range accounts {
 		if !regexp.MustCompile("^[0-9]{12}$").MatchString(id) {
@@ -100,6 +111,16 @@ func serve() error {
 	}
 	defer pool.Close()
 	server := http.Server{Addr: "127.0.0.1:8418", Handler: handler(password, postgres(pool, accounts)), ReadTimeout: 5 * time.Second, WriteTimeout: 20 * time.Second, IdleTimeout: 30 * time.Second}
+	if remote {
+		h, err := hosted(pool)
+		if err != nil {
+			return err
+		}
+		server.Handler = h
+		server.Addr = ":8443"
+		server.TLSConfig = &tls.Config{MinVersion: tls.VersionTLS12}
+		return server.ListenAndServeTLS(os.Getenv("REPORT_CERT"), os.Getenv("REPORT_KEY"))
+	}
 	return server.ListenAndServe()
 }
 func main() { log.Fatal(serve()) }

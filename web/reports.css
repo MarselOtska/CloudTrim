@@ -113,3 +113,25 @@ button[aria-pressed="true"] {
     display: none;
   }
 }
+.billing {
+  border-top: 1px solid var(--rule);
+  padding: 36px 0;
+}
+.billing h3 {
+  margin-top: 16px;
+}
+#charges {
+  width: 100%;
+  height: auto;
+  margin: 12px 0;
+}
+#comparison {
+  font-weight: 650;
+  color: var(--pine);
+}
+@media print {
+  #upload,
+  #logout {
+    display: none;
+  }
+}

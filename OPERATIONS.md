@@ -41,3 +41,32 @@ Run this on a trusted workstation with private database connectivity. Create a S
 Run `make setup` followed by `go run ./cmd/reports`. Visit http://127.0.0.1:8418/ and sign in as reviewer. Stop with Ctrl+C and close the private browser session to clear cached Basic credentials. The server binds to loopback. Never expose or forward this HTTP endpoint. It uses one shared reviewer identity and has no per-user audit trail. Use an OIDC gateway with TLS and server-side per-user grants before offering hosted access.
 
 The authenticated GET /api/v1/snapshots returns up to 20 newest reports per allowed account. Browser choices affect the current view only. Hide IDs masks labels and CSV output for presentations. It does not remove IDs from the underlying response. PDF uses the browser print dialog. Review exports before sharing. A dash means no comparable prior complete scan. A subtotal excludes unknown prices. Changes in inventory are not realized savings.
+
+## Hosted report service with OpenID Connect
+
+Setting OIDC_ISSUER selects a separate HTTPS listener on port 8443. The loopback Basic password and REPORT_ACCOUNTS are ignored. Register a confidential authorization-code client with the exact callback URL REPORT_ORIGIN/callback. Use a single trusted HTTPS issuer that supports S256 PKCE. Require MFA at the provider. Use the existing SELECT-only database role with verified TLS.
+
+| Variable | Required value |
+|---|---|
+| REPORT_ORIGIN | External HTTPS origin without a trailing slash, e.g. https://reports.example.org |
+| OIDC_ISSUER | Exact discovery issuer URL |
+| OIDC_CLIENT_ID, OIDC_CLIENT_SECRET | Confidential client credentials from a secret manager |
+| REPORT_GRANTS | JSON keyed by immutable issuer subject, e.g. {"subject-a":["000000000001"],"subject-b":["000000000002"]} |
+| REPORT_CERT, REPORT_KEY | Paths to the mounted TLS certificate chain and private key |
+| REPORT_DATABASE_URL | Least-privilege PostgreSQL connection string with sslmode=verify-full |
+
+Build with `make setup && docker build -t cloudtrim-reports:local .`. Run with a private network, read-only filesystem, no Linux capabilities, a secret manager supplying the environment and read-only certificate mounts accessible to UID 65532. Forward HTTPS with the external Host intact. Restrict ingress to the intended organization. Never pass a populated env file in the build context. Store certificates outside the repository. Verify that subject A cannot see subject B's reports before enabling traffic.
+
+The server checks issuer, audience, expiry and nonce through the OIDC verifier and callback logic. Login state expires after five minutes. Secure HttpOnly cookies contain random opaque references. Sessions expire within 30 minutes or at token expiry. Logout ends the CloudTrim session only. Provider logout is separate. This implementation keeps up to 4096 login and session records in memory. Use one replica, rate-limit login traffic upstream and restart after changing grants. Restart invalidates active sessions. An expired session requires reloading the private page. There is no shared session store or per-user audit history.
+
+## Billing comparison
+
+The private viewer accepts a normalized UTF-8 CSV up to 2 MB. Aggregate finalized EBS storage charges for one account by UTC calendar month, region and volume. Exclude taxes, credits, IOPS and throughput. Round each monthly aggregate to cents. Use two consecutive months, one row per key and a documented zero when no charge is confirmed. Do not infer zero from missing data. Raw AWS Cost and Usage Report files require preprocessing.
+
+```csv
+account,region,volume,month,usd
+000000000001,eu-central-1,vol-0f218,2026-06,8.00
+000000000001,eu-central-1,vol-0f218,2026-07,0.00
+```
+
+Select the matching volumes first. The comparison sums the selected scope and subtracts the earlier total from the later total. Files stay in browser memory. Changes to the selection clear the result. Verify billing periods and eligibility separately. Partial inventory and changes in unit price can confound attribution. Print the result for a record. The inventory CSV remains a separate estimate.

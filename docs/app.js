@@ -1,3 +1,19 @@
+if (matchMedia("(min-width: 951px)").matches) {
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    window.addEventListener("load", async () => {
+      for (const name of ["gsap", "trigger", "lenis", "story"]) {
+        const ok = await new Promise((resolve) => {
+          const s = document.createElement("script");
+          s.src = name + ".js";
+          s.onload = () => resolve(true);
+          s.onerror = () => resolve(false);
+          document.head.append(s);
+        });
+        if (!ok) break;
+      }
+    });
+  }
+}
 import "./terrain.js";
 import { estimate, money, csv } from "./domain.js";
 const $ = (id) => document.getElementById(id),

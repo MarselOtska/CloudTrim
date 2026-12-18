@@ -1,0 +1,12 @@
+**
+!go.mod
+!go.sum
+!cmd/
+!cmd/reports/
+!cmd/reports/*.go
+!docs/
+!docs/*.woff2
+!docs/*.css
+!docs/reports.*
+!docs/billing.js
+!docs/logo.svg

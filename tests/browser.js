@@ -38,7 +38,13 @@ try {
     await page.getByText("$12.00 / month", { exact: true }).waitFor();
     await page.goto(new URL("reports.html", page.url()).href);
     await page.getByText("$144.00", { exact: true }).waitFor();
+    await page.locator("#example").click();
+    assert.match(
+      await page.locator("#comparison").innerText(),
+      /Billed change -\$8.00/,
+    );
     await page.locator("#list input").last().uncheck();
+    assert.equal(await page.locator("#comparison").innerText(), "");
     assert.equal(await page.locator("#monthly").innerText(), "$8.00");
     await page.locator("#privacy").click();
     assert(!(await page.locator("#list").innerText()).includes("vol-"));

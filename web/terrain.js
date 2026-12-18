@@ -1,5 +1,6 @@
 import { wash } from "./shader.js";
-const tint = wash(document.querySelector("#wash"));
+const compact = matchMedia("(max-width:950px)").matches;
+const tint = compact ? () => {} : wash(document.querySelector("#wash"));
 // A displaced line field. Redraw only on visible scroll or resize.
 const canvas = document.querySelector("#terrain"),
   ctx = canvas.getContext("2d");
@@ -9,7 +10,7 @@ function paint() {
   queued = false;
   const { width: w, height: h, bottom } = canvas.getBoundingClientRect();
   if (bottom < 0) return;
-  const d = Math.min(devicePixelRatio, 2);
+  const d = Math.min(devicePixelRatio, compact ? 1 : 2);
   if (
     canvas.width !== Math.round(w * d) ||
     canvas.height !== Math.round(h * d)
@@ -22,8 +23,8 @@ function paint() {
   const phase = reduced.matches ? 0 : (scrollY / h) * 2;
   tint(phase);
   ctx.lineWidth = 0.85;
-  for (let n = 0; n < 115; n++) {
-    const t = n / 114;
+  for (let n = 0; n < (compact ? 42 : 115); n++) {
+    const t = n / (compact ? 41 : 114);
     ctx.strokeStyle = "rgba(0,96,70," + (0.48 - 0.26 * t) + ")";
     ctx.beginPath();
     for (let x = 0; x <= w + 4; x += 4) {

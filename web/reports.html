@@ -46,6 +46,22 @@
           ><button class="cta" id="csv">Export CSV ↓</button>
         </div>
         <p id="note"></p>
+        <section class="billing">
+          <small>BILLING EVIDENCE</small>
+          <h3>Did the bill actually change?</h3>
+          <p id="billingHelp">
+            Compare two consecutive months of storage charges for the selected
+            volumes. Your file stays in this browser.
+          </p>
+          <label id="upload" hidden
+            >Monthly charges CSV
+            <input id="charges" type="file" accept=".csv,text/csv"
+          /></label>
+          <button id="example" hidden>Compare sample charges</button>
+          <p id="comparison" role="status"></p>
+          <p>A change in charges alone cannot establish what caused it.</p>
+        </section>
+        <a id="logout" hidden href="/logout">Sign out</a>
       </section>
     </main>
   </body>

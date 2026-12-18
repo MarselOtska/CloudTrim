@@ -3,7 +3,7 @@ cpSync("web", "dist", { recursive: true });
 const font = "node_modules/@fontsource-variable/dm-sans/";
 copyFileSync(font + "files/dm-sans-latin-wght-normal.woff2", "dist/dm.woff2");
 copyFileSync(font + "LICENSE", "dist/font-license.txt");
-import { readFileSync, writeFileSync } from "node:fs";
+
 for (const [file, out] of Object.entries({
   "gsap/dist/gsap.min.js": "gsap.js",
   "gsap/dist/ScrollTrigger.min.js": "trigger.js",
@@ -18,10 +18,3 @@ for (const [file, out] of Object.entries({
 }))
   copyFileSync("node_modules/" + file, "dist/" + out);
 cpSync("dist", "docs", { recursive: true });
-writeFileSync(
-  "docs/reports.html",
-  readFileSync("web/reports.html", "utf8").replace(
-    "<head>",
-    '<head><meta name="fixture" content="synthetic">',
-  ),
-);
