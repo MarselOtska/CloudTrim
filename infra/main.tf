@@ -5,6 +5,7 @@ variable "security_group" { type = string }
 variable "database_secret_arn" { type = string }
 variable "alarm_topic_arn" { type = string }
 variable "price_json" { default = "" }
+variable "catalog_pricing" { default = false }
 variable "enabled" { default = false }
 provider "aws" {
   region              = var.region
@@ -46,7 +47,7 @@ resource "aws_lambda_function" "scan" {
     security_group_ids = [var.security_group]
   }
   environment {
-    variables = { SCAN_ACCOUNT = var.account, SCAN_REGIONS = var.region, DATABASE_SECRET_ARN = var.database_secret_arn, SCAN_PRICE = var.price_json }
+    variables = { SCAN_ACCOUNT = var.account, SCAN_REGIONS = var.region, DATABASE_SECRET_ARN = var.database_secret_arn, SCAN_PRICE = var.price_json, AWS_PRICE_LOOKUP = tostring(var.catalog_pricing) }
   }
 }
 resource "aws_cloudwatch_event_rule" "daily" {
@@ -105,4 +106,9 @@ resource "aws_cloudwatch_metric_alarm" "silence" {
   threshold           = 1
   treat_missing_data  = "breaching"
   alarm_actions       = [var.alarm_topic_arn]
+}
+resource "aws_iam_role_policy" "catalog" {
+  count  = var.catalog_pricing ? 1 : 0
+  role   = aws_iam_role.scan.id
+  policy = jsonencode({ Version = "2012-10-17", Statement = [{ Effect = "Allow", Action = "pricing:GetProducts", Resource = "*" }] })
 }

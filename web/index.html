@@ -3,17 +3,25 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Audit an AWS storage estimate, inspect each volume and model the effect of keeping a backup. Try CloudTrim with synthetic data."
+    />
     <title>CloudTrim — Audit your AWS storage estimate</title>
     <link rel="icon" href="logo.svg" />
     <link rel="stylesheet" href="style.css" />
     <script type="module" src="app.js"></script>
+    <script defer src="gsap.js"></script>
+    <script defer src="trigger.js"></script>
+    <script defer src="lenis.js"></script>
+    <script defer src="story.js"></script>
   </head>
   <body>
     <header>
       <nav>
         <a class="brand" href="./"
           ><img src="logo.svg" alt="" width="39" />CloudTrim</a
-        ><a href="#method">How it works</a
+        ><a href="reports.html">Reports</a
         ><a href="https://github.com/MarselOtska/CloudTrim#readme">Docs ↗</a
         ><a class="cta" href="#demo">Live demo <span>↗</span></a>
       </nav>
@@ -25,13 +33,13 @@
         <div class="grid">
           <div class="intro">
             <small><i></i> AWS STORAGE AUDIT</small>
-            <h1>Cloud waste,<br /><em>itemized.</em></h1>
+            <h1>Your cloud bill<br />has a <em>blind spot.</em></h1>
             <p>
               Trace every dollar of idle AWS storage back to a volume. Keep the
               backups you need and export an estimate you can defend.
             </p>
-            <a class="cta" href="#demo">Run a sample scan <span>→</span></a
-            ><a class="link" href="#method">How it works ↓</a>
+            <a class="cta" href="#demo">Find hidden waste <span>→</span></a
+            ><a class="link" href="#story">How it works ↓</a>
           </div>
           <div class="paper">
             <article>
@@ -56,9 +64,82 @@
           </div>
         </div>
       </section>
+      <section id="story">
+        <div class="wrap story-grid">
+          <div class="machine" aria-hidden="true">
+            <svg viewBox="0 0 500 510">
+              <defs>
+                <linearGradient id="glass" x2="1" y2="1">
+                  <stop stop-color="#b8f3d0" stop-opacity=".85" />
+                  <stop offset="1" stop-color="#00664e" stop-opacity=".35" />
+                </linearGradient>
+                <pattern
+                  id="dots"
+                  width="12"
+                  height="12"
+                  patternUnits="userSpaceOnUse"
+                >
+                  <circle cx="6" cy="6" r="1" fill="#b8f3d0" />
+                </pattern>
+                <g id="drive" stroke="#b8f3d0" stroke-linejoin="round">
+                  <path
+                    fill="#123d32"
+                    d="M48 222 250 118 452 222V252L250 358 48 252Z"
+                  />
+                  <path
+                    fill="url(#glass)"
+                    d="M48 222 250 118 452 222 250 328Z"
+                  />
+                  <path
+                    fill="url(#dots)"
+                    d="M84 222 250 137 416 222 250 309Z"
+                  />
+                  <path d="M250 328V358M75 248l52 27" stroke-width="3" />
+                  <circle cx="419" cy="255" r="4" fill="#b8f3d0" />
+                </g>
+              </defs>
+              <path
+                d="M48 65V442M452 65V442M250 8V500"
+                stroke="#84ae9c"
+                stroke-dasharray="3 7"
+              />
+              <g class="bottom"><use href="#drive" y="106" /></g>
+              <g class="middle"><use href="#drive" /></g>
+              <g class="top"><use href="#drive" y="-106" /></g>
+            </svg>
+          </div>
+          <div class="narrative">
+            <div>
+              <small>01 / DISCOVERY</small>
+              <h2>Detached disks still cost money.</h2>
+              <p>
+                A server disappears. Its storage can stay behind. In this
+                sample, two disks still carry a monthly bill.
+              </p>
+            </div>
+            <div>
+              <small>02 / EXPOSURE</small>
+              <h2>$144 a year.</h2>
+              <p>
+                That’s 150 GB at a fictional $0.08 per GB each month. But one of
+                those disks holds a weekly backup.
+              </p>
+            </div>
+            <div>
+              <small>03 / DECISION</small>
+              <h2>Keep what matters.</h2>
+              <p>
+                Keep the backup and the remaining estimate drops to $96 a year.
+                Review the cache with its owner before taking action.
+              </p>
+              <a class="cta" href="#demo">Review both disks ↓</a>
+            </div>
+          </div>
+        </div>
+      </section>
       <section id="demo">
         <div class="wrap">
-          <small>01 / WORKSPACE &nbsp; · &nbsp; SYNTHETIC DATA</small>
+          <small>04 / WORKSPACE &nbsp; · &nbsp; SYNTHETIC DATA</small>
           <h2>Check the evidence.</h2>
           <p>One volume is a backup. Exclude it to see what’s left.</p>
           <div class="tools">
@@ -82,7 +163,7 @@
       </section>
       <section id="method">
         <div class="wrap">
-          <small>02 / HOW IT WORKS</small>
+          <small>05 / HOW IT WORKS</small>
           <h2>From disk to decision.</h2>
           <div class="step">
             <b>01</b>
@@ -119,16 +200,40 @@
           </div>
         </div>
       </section>
-      <footer>
+      <section class="review">
         <div class="wrap">
-          <small>03 / UNDER THE HOOD</small>
-          <h2>Follow the calculation.</h2>
-          <p>Fixture inventory → eligibility rules → receipt → CSV</p>
+          <small>06 / REPORTS</small>
+          <h2>What changed since last week?</h2>
           <p>
-            The public demo runs in your browser. The local Go service adds a
-            persistent review history.
+            Compare two sample scans. Test a different selection, hide
+            identifying details and print a review for your team.
           </p>
-          <a class="cta" href="#demo">Try the audit ↑</a>
+          <a class="cta" href="reports.html">Compare sample scans ↗</a>
+        </div>
+      </section>
+      <footer id="architecture">
+        <div class="wrap">
+          <small>07 / UNDER THE HOOD</small>
+          <h2>Where your data goes.</h2>
+          <p>
+            This public demo uses synthetic inventory. A separate private
+            deployment keeps real reports inside your environment.
+          </p>
+          <ol class="pipeline">
+            <li>IAM identity</li>
+            <li>EBS inventory</li>
+            <li>PostgreSQL</li>
+            <li>Private review</li>
+          </ol>
+          <a
+            href="https://github.com/MarselOtska/CloudTrim/blob/main/ENGINEERING.md"
+            >Explore the architecture ↗</a
+          >
+          <div class="closing">
+            <small>08 / NEXT STEP</small>
+            <h2>Which disk would you keep?</h2>
+            <a class="cta" href="#demo">Try the audit ↑</a>
+          </div>
         </div>
       </footer>
     </main>

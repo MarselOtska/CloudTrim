@@ -1,0 +1,130 @@
+[
+  {
+    "Account": "Studio",
+    "Report": {
+      "ID": "14",
+      "ObservedAt": "2026-06-14T12:00:00Z",
+      "Rate": { "AsOf": "2026-06-14T12:00:00Z", "CentsPerGiBMonth": 8 },
+      "Partial": false,
+      "Missed": [],
+      "Findings": [
+        {
+          "Volume": "vol-0f218",
+          "GiB": 100,
+          "Class": "gp3",
+          "Region": "eu-central-1",
+          "CreatedAt": "2026-02-01T00:00:00Z",
+          "MonthlyUSDCents": 800
+        },
+        {
+          "Volume": "vol-7b450",
+          "GiB": 50,
+          "Class": "gp3",
+          "Region": "eu-central-1",
+          "CreatedAt": "2026-02-01T00:00:00Z",
+          "MonthlyUSDCents": 400
+        }
+      ]
+    }
+  },
+  {
+    "Account": "Studio",
+    "Report": {
+      "ID": "7",
+      "ObservedAt": "2026-06-07T12:00:00Z",
+      "Rate": { "AsOf": "2026-06-07T12:00:00Z", "CentsPerGiBMonth": 8 },
+      "Partial": false,
+      "Missed": [],
+      "Findings": [
+        {
+          "Volume": "vol-0f218",
+          "GiB": 100,
+          "Class": "gp3",
+          "Region": "eu-central-1",
+          "CreatedAt": "2026-02-01T00:00:00Z",
+          "MonthlyUSDCents": 800
+        },
+        {
+          "Volume": "vol-7b450",
+          "GiB": 50,
+          "Class": "gp3",
+          "Region": "eu-central-1",
+          "CreatedAt": "2026-02-01T00:00:00Z",
+          "MonthlyUSDCents": 400
+        },
+        {
+          "Volume": "vol-921fa",
+          "GiB": 75,
+          "Class": "gp3",
+          "Region": "eu-central-1",
+          "CreatedAt": "2026-02-01T00:00:00Z",
+          "MonthlyUSDCents": 600
+        }
+      ]
+    }
+  },
+  {
+    "Account": "Research",
+    "Report": {
+      "ID": "14",
+      "ObservedAt": "2026-06-14T12:00:00Z",
+      "Rate": { "AsOf": "2026-06-14T12:00:00Z", "CentsPerGiBMonth": 8 },
+      "Partial": true,
+      "Missed": ["eu-west-1"],
+      "Findings": [
+        {
+          "Volume": "vol-2a108",
+          "GiB": 240,
+          "Class": "gp3",
+          "Region": "eu-central-1",
+          "CreatedAt": "2026-02-01T00:00:00Z",
+          "MonthlyUSDCents": 1920
+        },
+        {
+          "Volume": "vol-0cf52",
+          "GiB": 80,
+          "Class": "gp3",
+          "Region": "eu-central-1",
+          "CreatedAt": "2026-02-01T00:00:00Z",
+          "MonthlyUSDCents": 640
+        }
+      ]
+    }
+  },
+  {
+    "Account": "Research",
+    "Report": {
+      "ID": "7",
+      "ObservedAt": "2026-06-07T12:00:00Z",
+      "Rate": { "AsOf": "2026-06-07T12:00:00Z", "CentsPerGiBMonth": 8 },
+      "Partial": true,
+      "Missed": ["eu-west-1"],
+      "Findings": [
+        {
+          "Volume": "vol-2a108",
+          "GiB": 240,
+          "Class": "gp3",
+          "Region": "eu-central-1",
+          "CreatedAt": "2026-02-01T00:00:00Z",
+          "MonthlyUSDCents": 1920
+        },
+        {
+          "Volume": "vol-0cf52",
+          "GiB": 80,
+          "Class": "gp3",
+          "Region": "eu-central-1",
+          "CreatedAt": "2026-02-01T00:00:00Z",
+          "MonthlyUSDCents": 640
+        },
+        {
+          "Volume": "vol-921fa",
+          "GiB": 75,
+          "Class": "gp3",
+          "Region": "eu-central-1",
+          "CreatedAt": "2026-02-01T00:00:00Z",
+          "MonthlyUSDCents": 600
+        }
+      ]
+    }
+  }
+]

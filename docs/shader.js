@@ -2,6 +2,7 @@
 export function wash(canvas) {
   const gl = canvas.getContext("webgl", {
     antialias: false,
+    premultipliedAlpha: false,
     preserveDrawingBuffer: true,
   });
   if (!gl) return () => {};

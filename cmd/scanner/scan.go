@@ -13,6 +13,7 @@ import (
 )
 
 type Finding struct {
+	CatalogMicros         int64
 	Region, Volume, Class string
 	GiB                   int32
 	CreatedAt             time.Time

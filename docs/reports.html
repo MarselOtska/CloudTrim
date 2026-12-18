@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head><meta name="fixture" content="synthetic">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Storage review · CloudTrim</title>
+    <link rel="icon" href="logo.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="reports.css" />
+    <script type="module" src="reports.js"></script>
+  </head>
+  <body>
+    <header>
+      <nav>
+        <a class="brand" href="./"
+          ><img src="logo.svg" width="36" alt="" />CloudTrim</a
+        ><button id="privacy" aria-pressed="false">Hide IDs</button
+        ><button id="print" class="cta">Print / PDF</button>
+      </nav>
+    </header>
+    <main class="wrap">
+      <small id="source">STORAGE REVIEW</small>
+      <h1>Storage review</h1>
+      <p role="status" id="status">Loading snapshots…</p>
+      <button hidden id="retry">Try again</button>
+      <section hidden id="workspace">
+        <div class="tools">
+          <label>Account<select id="account"></select></label
+          ><label>Observed<select id="date"></select></label
+          ><label>Region<select id="region"></select></label>
+        </div>
+        <div class="summary">
+          <div>Monthly estimate<b id="monthly"></b></div>
+          <div>Annualized<b id="annual"></b></div>
+          <div>Inventory change<b id="change"></b></div>
+        </div>
+        <p id="coverage"></p>
+        <h3>Review volumes</h3>
+        <p>
+          Uncheck a volume to model keeping it. Decisions apply to this view
+          only. Nothing changes in AWS.
+        </p>
+        <div id="list"></div>
+        <div class="tools">
+          <button id="reset">Include all</button
+          ><button class="cta" id="csv">Export CSV ↓</button>
+        </div>
+        <p id="note"></p>
+      </section>
+    </main>
+  </body>
+</html>

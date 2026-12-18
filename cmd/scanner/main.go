@@ -106,6 +106,9 @@ func run(ctx context.Context, event Event) (err error) {
 		return ec2.NewFromConfig(regional)
 	}, rate)
 	report.Rate = rate
+	if os.Getenv("AWS_PRICE_LOOKUP") == "true" {
+		applyCatalog(ctx, &report, func(ctx context.Context, region, class string) int64 { return catalog(ctx, cfg, region, class) })
+	}
 	inserted, err = save(ctx, pool, account, report)
 	if err != nil {
 		return errors.New("snapshot write failed")

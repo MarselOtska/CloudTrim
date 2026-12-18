@@ -478,3 +478,135 @@ dialog h3 {
     }
   }
 }
+@font-face {
+  font-family: Display;
+  src: url(display.woff2);
+  font-weight: 400 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: Ledger;
+  src: url(mono.woff2);
+  font-display: swap;
+}
+h1,
+h2,
+h3 {
+  font-family: Display, DM, sans-serif;
+}
+small,
+.meta {
+  font-family: Ledger, monospace;
+  font-weight: 400;
+}
+.intro h1 {
+  font-size: clamp(50px, 5.55vw, 84px);
+  line-height: 1.04;
+  font-weight: 570;
+}
+#story {
+  background: #091c17;
+  color: #f7f6f1;
+}
+#story small,
+#story p {
+  color: #c4dfd2;
+}
+.story-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8%;
+  align-items: start;
+}
+.machine {
+  position: sticky;
+  top: calc(50vh - min(22vw, 245px));
+  align-self: start;
+}
+.machine svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.narrative > div {
+  min-height: 75vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+}
+.narrative h2 {
+  font-size: clamp(40px, 4.7vw, 72px);
+}
+#story .cta {
+  background: #b8f3d0;
+  color: #091c17;
+}
+.review {
+  background: #dcefe4;
+}
+.pipeline {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin: 56px 0;
+  gap: 18px;
+}
+.pipeline li {
+  border-top: 1px solid #78ab94;
+  padding: 18px 0;
+  font:
+    15px Ledger,
+    monospace;
+}
+.pipeline li:before {
+  content: "→ ";
+  color: #b8f3d0;
+}
+.closing {
+  margin-top: 100px;
+  border-top: 1px solid #78ab94;
+  padding-top: 90px;
+}
+html.lenis {
+  scroll-behavior: auto;
+}
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+@media (max-width: 950px) {
+  .intro h1 {
+    font-size: clamp(38px, 10.7vw, 66px);
+  }
+  .story-grid {
+    display: block;
+  }
+  .machine {
+    position: relative;
+    top: auto;
+    width: min(78%, 390px);
+    margin: auto;
+  }
+  .narrative > div {
+    min-height: 0;
+    padding: 40px 0;
+    border-top: 1px solid #426559;
+  }
+  .pipeline {
+    grid-template-columns: 1fr 1fr;
+  }
+  .intro .link {
+    display: block;
+    margin: 20px 0 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .narrative > div {
+    min-height: 0;
+    padding: 36px 0;
+  }
+  .machine {
+    position: static;
+  }
+}

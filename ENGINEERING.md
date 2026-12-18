@@ -42,3 +42,9 @@ flowchart LR
 ```
 
 A scheduled event ID identifies a snapshot within an account. A retry can repeat read calls. PostgreSQL keeps the first committed snapshot for that ID, including partial results. A fresh event is required for a corrected snapshot. One statement writes the complete JSON document. The account and time index supports latest-report retrieval. Use a normalized findings table if cross-scan analysis becomes frequent.
+
+## From scan to decision
+
+The operator starts a separate reports process. Its configured account list determines the query. A browser cannot expand it with URL parameters. The viewer fetches snapshots once and models decisions in memory, leaving the original scan immutable. The current snapshot is compared with the immediately preceding one only if both are complete. A rate change can affect that difference. Billing reconciliation still requires an external bill.
+
+The public sample uses the same rendering code with a static synthetic dataset. The private HTML route and authenticated endpoint are served only by the reports binary. Secrets stay in server environment variables. There is no public deployment of the viewer API.

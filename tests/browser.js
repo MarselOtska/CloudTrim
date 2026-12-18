@@ -36,6 +36,19 @@ try {
     assert.match(await page.locator("#status").innerText(), /Partial/);
     await page.locator("#reset").click();
     await page.getByText("$12.00 / month", { exact: true }).waitFor();
+    await page.goto(new URL("reports.html", page.url()).href);
+    await page.getByText("$144.00", { exact: true }).waitFor();
+    await page.locator("#list input").last().uncheck();
+    assert.equal(await page.locator("#monthly").innerText(), "$8.00");
+    await page.locator("#privacy").click();
+    assert(!(await page.locator("#list").innerText()).includes("vol-"));
+    await page.locator("#account").selectOption({ index: 1 });
+    assert.match(await page.locator("#coverage").innerText(), /Partial/);
+    assert(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    );
     assert.deepEqual(errors, []);
     console.log(width, "passed");
   }

@@ -53,3 +53,11 @@ The public demo stores decisions in this browser on this origin. The local servi
 [Operator guide](OPERATIONS.md) · [Go worker](cmd/scanner) · [OpenTofu configuration](infra)
 
 A separate IAM-authenticated worker reads EBS inventory and saves account-scoped reports in PostgreSQL. CloudWatch tracks failures and incomplete coverage. GitHub Pages has no connection to those reports. The infrastructure requires an existing private database and network. No production deployment is implied.
+
+## Review a week of storage decisions
+
+[Compare sample scans](https://marselotska.github.io/CloudTrim/reports.html) across two synthetic accounts. The Studio example starts at $12 monthly or $144 annualized. Uncheck the 50 GiB volume to model $8 monthly. Switch to Research to see partial coverage. Print to PDF or export the selection as CSV.
+
+The [private viewer](cmd/reports) uses a separate loopback process with an account allowlist and a read-only PostgreSQL login. See [setup and access limits](OPERATIONS.md#private-report-viewer). Public examples never query that process.
+
+The landing page uses self-hosted Instrument Sans, DM Sans and IBM Plex Mono, an original WebGL wash and a procedural contour field. GSAP ScrollTrigger animates the storage stack. Lenis runs only for fine pointers on wide screens with motion enabled. Native anchors and the review controls work without those animations. See the [GSAP license](https://gsap.com/standard-license/) before redistribution.

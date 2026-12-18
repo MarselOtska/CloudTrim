@@ -6,7 +6,7 @@ The worker verifies the expected AWS account with STS before reading a secret or
 
 Candidates are currently available, have no attachments and were **created** at least 30 days ago. Creation time cannot prove continuous detachment. A recently detached old disk can qualify. Presence of Protected, cloudtrim:protected or aws:backup:source-resource excludes a disk regardless of tag value. Validate backup policy and ownership independently. Nothing here authorizes deletion.
 
-One operator-supplied rate covers a region and storage class in whole US cents per GiB-month. No automatic pricing feed, IOPS, throughput, taxes or discounts. Missing, future or 31-day-old rates yield null amounts and a partial report. KnownUSDCents is a subtotal. Never interpret partial zero as proof of zero waste.
+One operator-supplied rate covers a region and storage class in whole US cents per GiB-month. The optional catalog lookup below can fill missing rates. Both methods exclude IOPS, throughput, taxes and discounts. Missing, future or 31-day-old rates yield null amounts and a partial report. KnownUSDCents is a subtotal. Never interpret partial zero as proof of zero waste.
 
 ## Test without AWS
 
@@ -29,3 +29,15 @@ Filter /aws/lambda/cloudtrim-scan by scan_id. Logs retain 30 days. duration_ms m
 Check STS account, endpoint routing, secret access, certificate chain and database grants. For partial results check region permissions and rate dates. SDK requests have at most three attempts and each region gets 25 seconds. A failed page discards that region. A failed write returns an invocation error. After remediation invoke a new event and compare IDs. Treat duplicate log records as delivery attempts. The stored document is authoritative.
 
 Disable scheduling before rollback. Rebuild the previous reviewed commit and inspect a new plan before applying. Restore backups into a separate database and compare latest account snapshots before switching the secret. Reports contain private volume IDs and persist until the database owner purges them. Set an organizational retention policy. To retire the stack review a destroy plan with the same variables. Database, secret, topic, networking and backups remain externally managed.
+
+## Optional AWS catalog pricing
+
+Set catalog_pricing to true in your private variables file, review the plan and permit outbound HTTPS to the AWS Price List endpoint in us-east-1. This grants pricing:GetProducts. The equivalent worker environment switch is AWS_PRICE_LOOKUP=true. A valid manual rate takes precedence. The worker looks up each remaining region and class once per scan, with a shared 20-second budget. Only a single matching AmazonEC2 Storage product with one untiered USD GB-Mo dimension qualifies. It retains microdollars and rounds each volume to the nearest cent. Ambiguous products and lookup failures remain unpriced. The catalog query time is the scan time, separate from a contractual price or historical bill.
+
+## Private report viewer
+
+Run this on a trusted workstation with private database connectivity. Create a SELECT-only PostgreSQL login limited to the intended reporting boundary. Supply REPORT_DATABASE_URL from a secret manager with sslmode=verify-full or use a local Unix socket. Set REPORT_ACCOUNTS to a comma-separated allowlist of up to ten 12-digit account IDs. Supply a random REPORT_PASSWORD of at least 24 characters through your local secret manager.
+
+Run `make setup` followed by `go run ./cmd/reports`. Visit http://127.0.0.1:8418/ and sign in as reviewer. Stop with Ctrl+C and close the private browser session to clear cached Basic credentials. The server binds to loopback. Never expose or forward this HTTP endpoint. It uses one shared reviewer identity and has no per-user audit trail. Use an OIDC gateway with TLS and server-side per-user grants before offering hosted access.
+
+The authenticated GET /api/v1/snapshots returns up to 20 newest reports per allowed account. Browser choices affect the current view only. Hide IDs masks labels and CSV output for presentations. It does not remove IDs from the underlying response. PDF uses the browser print dialog. Review exports before sharing. A dash means no comparable prior complete scan. A subtotal excludes unknown prices. Changes in inventory are not realized savings.
